@@ -1,5 +1,6 @@
 import Perception
 import SwiftUI
+import UIKit
 
 // Helpers that let the app run on iOS 16 while using the newer APIs where the system has them.
 
@@ -79,5 +80,69 @@ struct EmptyStateView: View {
             }
             .padding(24)
         }
+    }
+}
+
+// MARK: - Theme
+
+/// The app's look. Colours come from the asset catalog (Light and Dark variants), so everything follows the system
+/// appearance; backgrounds use the system's own semantic colours.
+enum Theme {
+    static let accent = Color("AccentColor")
+    static let accentDeep = Color("AccentDeep")
+    /// Text and icons on top of the accent colour (white on the light theme's teal, near-black on the dark theme's).
+    static let onAccent = Color("OnAccent")
+
+    static var brand: LinearGradient {
+        LinearGradient(colors: [accent, accentDeep], startPoint: .topLeading, endPoint: .bottomTrailing)
+    }
+
+    private static let palette: [(Color, Color)] = [
+        (Color(red: 0.36, green: 0.62, blue: 0.98), Color(red: 0.20, green: 0.40, blue: 0.86)),   // blue
+        (Color(red: 0.62, green: 0.46, blue: 0.96), Color(red: 0.44, green: 0.28, blue: 0.82)),   // violet
+        (Color(red: 0.96, green: 0.50, blue: 0.66), Color(red: 0.82, green: 0.30, blue: 0.50)),   // pink
+        (Color(red: 0.98, green: 0.62, blue: 0.36), Color(red: 0.88, green: 0.42, blue: 0.20)),   // orange
+        (Color(red: 0.96, green: 0.78, blue: 0.30), Color(red: 0.86, green: 0.60, blue: 0.14)),   // amber
+        (Color(red: 0.40, green: 0.80, blue: 0.52), Color(red: 0.22, green: 0.62, blue: 0.38)),   // green
+        (Color(red: 0.30, green: 0.80, blue: 0.80), Color(red: 0.14, green: 0.60, blue: 0.64)),   // teal
+        (Color(red: 0.52, green: 0.58, blue: 0.96), Color(red: 0.34, green: 0.38, blue: 0.84)),   // indigo
+    ]
+
+    /// A colour pair for a name's avatar: the same name always gets the same colours (`hashValue` changes per launch).
+    static func avatarGradient(for name: String) -> LinearGradient {
+        var h: UInt = 5381
+        for u in name.unicodeScalars { h = h &* 33 &+ UInt(u.value) }
+        let pair = palette[Int(h % UInt(palette.count))]
+        return LinearGradient(colors: [pair.0, pair.1], startPoint: .top, endPoint: .bottom)
+    }
+
+    /// A neutral grey pair for a number without a name.
+    static let neutralGradient = LinearGradient(
+        colors: [Color(red: 0.65, green: 0.67, blue: 0.72), Color(red: 0.52, green: 0.54, blue: 0.58)],
+        startPoint: .top, endPoint: .bottom)
+}
+
+/// Decoded contact photos, so a list does not decode the same base64 image again on every redraw.
+final class PhotoCache {
+    static let shared = PhotoCache()
+    private let cache: NSCache<NSString, UIImage> = {
+        let c = NSCache<NSString, UIImage>()
+        c.countLimit = 200
+        return c
+    }()
+
+    func image(for base64: String) -> UIImage? {
+        let key = "\(base64.count):\(base64.prefix(48)):\(base64.suffix(48))" as NSString
+        if let hit = cache.object(forKey: key) { return hit }
+        guard let data = Data(base64Encoded: base64), let img = UIImage(data: data) else { return nil }
+        cache.setObject(img, forKey: key)
+        return img
+    }
+}
+
+extension View {
+    /// A rounded card on a grouped background.
+    func themeCard(radius: CGFloat = 18) -> some View {
+        background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: radius, style: .continuous))
     }
 }

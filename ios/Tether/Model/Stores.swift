@@ -27,8 +27,11 @@ final class KeychainIdentityStore: IdentityStore {
     private func write(_ account: String, _ data: Data?) {
         let q: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service,
                                 kSecAttrAccount as String: account]
-        SecItemDelete(q as CFDictionary)
-        guard let data else { return }
+        guard let data else { SecItemDelete(q as CFDictionary); return }
+        // Update in place first: deleting before the add succeeded left no key at all when the add failed.
+        let update: [String: Any] = [kSecValueData as String: data,
+                                     kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly]
+        if SecItemUpdate(q as CFDictionary, update as CFDictionary) == errSecSuccess { return }
         var add = q
         add[kSecValueData as String] = data
         add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
