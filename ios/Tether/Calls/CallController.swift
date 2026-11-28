@@ -303,7 +303,8 @@ final class CallController: NSObject {
             info[uuid] = nil
             let reason: CXCallEndedReason = switch (prev, c.cause) {
             case ("ringing", _) where c.isIncoming: .unanswered
-            case (_, let cause?) where cause.localizedCaseInsensitiveContains("busy"): .failed
+            case (_, let cause?) where cause.localizedCaseInsensitiveContains("busy") || cause.localizedCaseInsensitiveContains("failed"): .failed
+            case (_, let cause?) where cause.localizedCaseInsensitiveContains("no answer"): .unanswered
             default: .remoteEnded
             }
             reportEnded(uuid, reason)
