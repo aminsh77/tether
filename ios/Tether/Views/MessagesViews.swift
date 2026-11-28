@@ -118,8 +118,6 @@ struct MessagesView: View {
     }
 
     private var searchHits: [Sms] {
-        let q = search.lowercased()
-        _ = q
         return model.data.sms.filter { SearchText.matches(search, names: [$0.body, model.name(for: $0.addr) ?? ""], numbers: [$0.addr]) }
             .sorted { $0.date > $1.date }.prefix(200).map { $0 }
     }
@@ -134,7 +132,7 @@ struct ConversationRow: View {
     @ViewBuilder private var bodyContent: some View {
         HStack(spacing: 10) {
             // Unread marker, where Messages puts it.
-            Circle().fill(conversation.unread > 0 ? Color.blue : Color.clear).frame(width: 10, height: 10)
+            Circle().fill(conversation.unread > 0 ? Theme.accent : Color.clear).frame(width: 10, height: 10)
             Avatar(name: model.displayName(conversation.address), photo: model.photo(for: conversation.address), size: 46)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .firstTextBaseline) {
@@ -320,7 +318,7 @@ struct ThreadView: View {
                 } label: {
                     Image(systemName: "arrow.up.circle.fill").font(.system(size: 28))
                         .symbolRenderingMode(.palette)
-                        .foregroundStyle(.white, canSend ? Color.green : Color(.systemGray3))
+                        .foregroundStyle(canSend ? Theme.onAccent : Color.white, canSend ? Theme.accent : Color(.systemGray3))
                 }
                 .disabled(!canSend)
                 .padding(.trailing, 3).padding(.bottom, 3)
@@ -395,10 +393,10 @@ struct Bubble: View {
                     // The text's own direction (Persian / English) decides its alignment, whatever the app language.
                     .environment(\.layoutDirection, rich.parsed.rightToLeft ? .rightToLeft : .leftToRight)
                     .multilineTextAlignment(.leading)
-                    .tint(mine ? .white : Color("AccentColor"))
+                    .tint(mine ? Theme.onAccent : Theme.accent)
                     .padding(.horizontal, 13).padding(.vertical, 8)
-                    .foregroundStyle(mine ? .white : .primary)
-                    .background(mine ? Color.green : Color(.systemGray5), in: BubbleShape(mine: onRight, tail: tail))
+                    .foregroundStyle(mine ? Theme.onAccent : Color.primary)
+                    .background(mine ? AnyShapeStyle(Theme.brand) : AnyShapeStyle(Color(.systemGray5)), in: BubbleShape(mine: onRight, tail: tail))
                     .contentShape(.contextMenuPreview, BubbleShape(mine: onRight, tail: false))
                     .environment(\.openURL, OpenURLAction { url in handle(url) })
                     .contextMenu { menu(rich.parsed) }

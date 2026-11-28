@@ -20,12 +20,14 @@ struct RecentsView: View {
         NavigationStack {
             List(entries) { e in
                 HStack(spacing: 12) {
-                    Image(systemName: icon(e.type)).foregroundStyle(e.type == 3 || e.type == 5 ? .red : .secondary).frame(width: 22)
-                    VStack(alignment: .leading, spacing: 2) {
+                    Avatar(name: e.name ?? model.displayName(e.num), photo: model.photo(for: e.num), size: 44)
+                    VStack(alignment: .leading, spacing: 3) {
                         Text(e.name ?? model.displayName(e.num))
                             .font(.body.weight(.semibold))
                             .foregroundStyle(e.type == 3 ? .red : .primary)
                         HStack(spacing: 6) {
+                            Image(systemName: icon(e.type)).font(.caption2)
+                                .foregroundStyle(e.type == 3 || e.type == 5 ? Color.red : Color.secondary)
                             if let sim = model.simName(e.sub) {
                                 Text(sim).font(.caption2).padding(.horizontal, 5)
                                     .background(Color(.tertiarySystemFill), in: Capsule())
@@ -163,7 +165,8 @@ struct KeypadView: View {
                                     Text(k.1).font(.system(size: 9, weight: .semibold)).foregroundStyle(.secondary)
                                 }
                                 .frame(width: 78, height: 78)
-                                .background(Color(.secondarySystemBackground), in: Circle())
+                                .background(Color(.secondarySystemGroupedBackground), in: Circle())
+                                .overlay(Circle().strokeBorder(Color(.separator).opacity(0.4), lineWidth: 0.5))
                             }
                             .buttonStyle(.plain)
                             // Hold 0 for "+" (the tap that ends the hold must not add a 0 as well).
@@ -176,8 +179,9 @@ struct KeypadView: View {
             HStack(spacing: 26) {
                 Color.clear.frame(width: 78, height: 78)
                 Button { model.dial(number, sub: sub) } label: {
-                    Image(systemName: "phone.fill").font(.system(size: 30)).foregroundStyle(.white).accessibilityLabel(Text("Call"))
-                        .frame(width: 78, height: 78).background(.green, in: Circle())
+                    Image(systemName: "phone.fill").font(.system(size: 30)).foregroundStyle(Theme.onAccent).accessibilityLabel(Text("Call"))
+                        .frame(width: 78, height: 78).background(Theme.brand, in: Circle())
+                        .shadow(color: Theme.accent.opacity(0.35), radius: 10, y: 4)
                 }
                 .disabled(number.isEmpty || !model.linkState.isConnected)
                 Button { if !number.isEmpty { number.removeLast() } } label: {

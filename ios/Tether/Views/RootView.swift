@@ -95,8 +95,8 @@ struct RootView: View {
             // Presented content does not always inherit environment objects: pass them explicitly.
             InCallView().environment(\.appModel, AppModel.shared).environment(\.router, Router.shared)
         }
-        .preferredColorScheme(.dark)
-        .tint(Color("AccentColor"))
+        // No forced appearance: the app follows the system's Light / Dark setting (the call screen stays dark, like Phone's).
+        .tint(Theme.accent)
         .task {
             if !model.isPaired { router.tab = .link }
         }
@@ -142,7 +142,7 @@ struct StatusStrip: View {
 
     @ViewBuilder private var bodyContent: some View {
         HStack(spacing: 10) {
-            Circle().fill(dotColor).frame(width: 8, height: 8)
+            Circle().fill(dotColor).frame(width: 8, height: 8).shadow(color: dotColor.opacity(0.7), radius: 3)
             Text(stateText).font(.caption.weight(.semibold))
             Spacer(minLength: 4)
             if let s = model.status, model.linkState.isConnected || AppModel.demoMode {
@@ -155,8 +155,10 @@ struct StatusStrip: View {
             }
         }
         .padding(.horizontal, 14)
+        .padding(.vertical, 7)
+        .background(stripBackground, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .padding(.horizontal, 12)
         .padding(.vertical, 6)
-        .background(stripBackground)
     }
 
     private var dotColor: Color {
@@ -235,15 +237,16 @@ struct Avatar: View {
 
     var body: some View {
         Group {
-            if let photo, let data = Data(base64Encoded: photo), let img = UIImage(data: data) {
+            if let photo, let img = PhotoCache.shared.image(for: photo) {
                 Image(uiImage: img).resizable().scaledToFill()
             } else {
                 ZStack {
-                    LinearGradient(colors: [Color(red: 0.65, green: 0.67, blue: 0.72), Color(red: 0.52, green: 0.54, blue: 0.58)],   // theme: ok, Apple's contact-avatar grey
-                                   startPoint: .top, endPoint: .bottom)
+                    // A colour per name for contacts, Apple's neutral grey for a bare number.
                     if let text = AvatarImage.initials(name) {
-                        Text(text).font(.system(size: size * 0.42, weight: .medium)).foregroundStyle(.white)
+                        Rectangle().fill(Theme.avatarGradient(for: name))
+                        Text(text).font(.system(size: size * 0.42, weight: .semibold, design: .rounded)).foregroundStyle(.white)
                     } else {
+                        Rectangle().fill(Theme.neutralGradient)
                         Image(systemName: "person.fill").font(.system(size: size * 0.5)).foregroundStyle(.white)
                     }
                 }

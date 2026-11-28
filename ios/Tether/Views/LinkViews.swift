@@ -308,7 +308,7 @@ private struct SetupGuideSection: View {
                 Button(action: scan) {
                     Label("Scan Pairing Code", systemImage: "qrcode.viewfinder")
                         .font(.body.weight(.semibold))
-                        .foregroundStyle(.black)
+                        .foregroundStyle(Theme.onAccent)
                         .multilineTextAlignment(.center)
                         .padding(.vertical, 6)
                         .frame(maxWidth: .infinity)
@@ -324,7 +324,8 @@ private struct SetupGuideSection: View {
             }
             .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22))
+            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Theme.accent.opacity(0.18), lineWidth: 1))
             .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
             .listRowBackground(Color.clear)
         }
@@ -800,7 +801,7 @@ struct PairingView: View {
                     Button { openManualEntry() } label: {
                         Label("Enter Code Manually", systemImage: "keyboard")
                             .font(.body.weight(.semibold))
-                            .foregroundStyle(.black)
+                            .foregroundStyle(Theme.onAccent)
                             .multilineTextAlignment(.center)
                             .padding(.vertical, 6)
                             .frame(maxWidth: .infinity)

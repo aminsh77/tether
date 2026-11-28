@@ -57,8 +57,7 @@ struct InCallView: View {
                 }
                 LinearGradient(colors: [.black.opacity(0.25), .black.opacity(0.75)], startPoint: .top, endPoint: .bottom)
             } else {
-                LinearGradient(colors: [Color(red: 0.05, green: 0.22, blue: 0.21), .black], startPoint: .top, endPoint: .bottom)   // theme: ok, the accent darkened to black behind the call
-                    .opacity(0.9)
+                LinearGradient(colors: [Theme.accentDeep.opacity(0.75), Color(red: 0.02, green: 0.07, blue: 0.07), .black], startPoint: .top, endPoint: .bottom)   // the accent darkened to black behind the call
             }
         }
         .ignoresSafeArea()
